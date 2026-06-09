@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>SalesRep</title>
+  <!-- Shared GROUNDED chrome (nav + feedback + run-locally footer). Injected
+       hosted; harmless locally. Do NOT hand-write nav. -->
+  <link rel="stylesheet" href="/grounded-chrome.css" />
+  <script src="/grounded-chrome.js" defer></script>
+  <style>
+    :root { --bg:#faf9f6; --fg:#1c1c1a; --muted:#6b6b66; --line:#e5e3da; --card:#fff; --accent:#1d4e8a; --accent-soft:#eef3f8; --good:#2c6b35; --warn:#8a6d2c; --bad:#8a2c2c; }
+    * { box-sizing: border-box; }
+    html, body { margin:0; background:var(--bg); color:var(--fg); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; font-size:15px; line-height:1.55; }
+    header { padding:1.4rem 2rem 0.6rem; border-bottom:1px solid var(--line); }
+    header h1 { margin:0; font-size:1.4rem; font-weight:600; }
+    header h1 span { color:var(--accent); }
+    header .subtitle { color:var(--muted); font-size:0.9rem; }
+    header a#key-settings { font-size:0.8rem; color:var(--accent); text-decoration:none; float:right; }
+    header a#key-settings:hover { text-decoration:underline; }
+    .kpis { display:flex; gap:1.2rem; margin:0.7rem 0 0; flex-wrap:wrap; }
+    .kpi { font-size:0.82rem; color:var(--muted); }
+    .kpi b { color:var(--fg); font-size:1rem; }
+    nav.tabs { display:flex; gap:0.25rem; padding:0 2rem; border-bottom:1px solid var(--line); background:var(--bg); position:sticky; top:0; z-index:5; }
+    nav.tabs button { background:none; border:none; border-bottom:2px solid transparent; padding:0.7rem 0.9rem; font:inherit; font-size:0.92rem; color:var(--muted); cursor:pointer; }
+    nav.tabs button.active { color:var(--accent); border-bottom-color:var(--accent); font-weight:600; }
+    main { padding:1.4rem 2rem 4rem; max-width:820px; margin:0 auto; }
+    section.tab { display:none; }
+    section.tab.active { display:block; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:1.1rem 1.3rem; margin-bottom:1rem; }
+    .card h2 { margin:0 0 0.3rem; font-size:1.05rem; font-weight:600; }
+    p.help { margin:0.2rem 0 1rem; color:var(--muted); font-size:0.88rem; }
+    label { display:block; margin:0.7rem 0 0.3rem; font-weight:500; font-size:0.88rem; }
+    textarea, input[type=text], select { width:100%; padding:0.55rem 0.7rem; border:1px solid var(--line); border-radius:6px; font-family:inherit; font-size:0.94rem; background:var(--card); color:var(--fg); }
+    textarea { min-height:70px; resize:vertical; }
+    .row { display:flex; gap:0.6rem; flex-wrap:wrap; }
+    .row > * { flex:1; min-width:140px; }
+    button.primary { background:var(--accent); color:#fff; border:none; padding:0.55rem 1.1rem; border-radius:6px; font-family:inherit; font-size:0.94rem; cursor:pointer; font-weight:500; }
+    button.primary:disabled { background:var(--muted); cursor:not-allowed; }
+    button.ghost { background:none; border:1px solid var(--line); color:var(--fg); padding:0.4rem 0.7rem; border-radius:6px; font:inherit; font-size:0.82rem; cursor:pointer; }
+    button.ghost:hover { border-color:var(--accent); color:var(--accent); }
+    .seg { display:inline-flex; border:1px solid var(--line); border-radius:8px; overflow:hidden; margin-bottom:0.3rem; }
+    .seg button { background:#fff; border:none; padding:0.45rem 0.9rem; font:inherit; font-size:0.88rem; cursor:pointer; color:var(--muted); border-right:1px solid var(--line); }
+    .seg button:last-child { border-right:none; }
+    .seg button.sel { background:var(--accent-soft); color:var(--accent); font-weight:600; }
+    .badge { display:inline-block; font-size:0.7rem; text-transform:uppercase; letter-spacing:0.03em; background:var(--accent-soft); color:var(--accent); padding:0.1rem 0.45rem; border-radius:4px; vertical-align:middle; }
+    .chip { display:inline-block; font-size:0.78rem; background:#f1f0ea; color:var(--muted); padding:0.15rem 0.55rem; border-radius:20px; margin:0 0.3rem 0.3rem 0; }
+    .chip b { color:var(--fg); }
+    .answer { background:var(--accent-soft); border:1px solid #d8e3ef; border-radius:8px; padding:0.9rem 1.1rem; margin-top:0.8rem; white-space:pre-wrap; }
+    .entry { padding:0.7rem 0; border-bottom:1px solid var(--line); }
+    .entry:last-child { border-bottom:none; }
+    .entry.flagged { opacity:0.7; }
+    .entry.superseded { opacity:0.4; text-decoration:line-through; }
+    .entry .meta { font-size:0.74rem; color:var(--muted); margin-top:0.25rem; }
+    .entry .acts { margin-top:0.35rem; display:flex; gap:0.4rem; }
+    .msg { padding:0.5rem 0.8rem; border-radius:8px; margin:0.4rem 0; max-width:85%; white-space:pre-wrap; font-size:0.92rem; }
+    .msg.q { background:#fff; border:1px solid var(--line); }
+    .msg.a { background:var(--accent-soft); margin-left:auto; }
+    .empty { color:var(--muted); font-style:italic; }
+    .status-line { color:var(--muted); font-size:0.85rem; }
+    .verdict { font-size:0.7rem; text-transform:uppercase; padding:0.1rem 0.45rem; border-radius:4px; }
+    .verdict.right { background:#e6f0e8; color:var(--good); }
+    .verdict.refine { background:#f3ecda; color:var(--warn); }
+    .verdict.wrong { background:#f3dede; color:var(--bad); }
+    .scoreboard { display:flex; gap:1.5rem; flex-wrap:wrap; }
+    .scoreboard .big { font-size:1.6rem; font-weight:600; }
+  </style>
+</head>
+<body>
+
+<div id="app" style="display:none">
+  <header>
+    <a href="#" id="key-settings">API key</a>
+    <h1>Sales<span>Rep</span></h1>
+    <div class="subtitle">Capture the editor's ad-sales playbook · coach the junior from it</div>
+    <div class="kpis" id="kpis"></div>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <button data-tab="coach" class="active">Coach</button>
+    <button data-tab="playbook">Playbook</button>
+    <button data-tab="capture">Capture</button>
+    <button data-tab="calibration">Calibration</button>
+  </nav>
+
+  <main>
+    <!-- ── COACH ───────────────────────────────────────────── -->
+    <section class="tab active" id="tab-coach">
+      <div class="card">
+        <h2>Junior coach</h2>
+        <p class="help">Ask the playbook before, during, or after a sales visit. Answers come from how this editor sells — and are reviewed later under Calibration.</p>
+        <div class="seg" id="coach-mode">
+          <button data-mode="prep" class="sel">Prep</button>
+          <button data-mode="live">Live</button>
+          <button data-mode="debrief">Debrief</button>
+        </div>
+        <div class="row">
+          <div><label for="coach-biz">Business</label><input type="text" id="coach-biz" placeholder="e.g. Madiel Pharmacy" /></div>
+          <div style="max-width:160px;flex:0 0 160px"><label for="coach-junior">Your name (optional)</label><input type="text" id="coach-junior" placeholder="junior" /></div>
+        </div>
+        <label for="coach-msg" id="coach-msg-label">What's the situation?</label>
+        <textarea id="coach-msg" placeholder="They said the last ad didn't work — what do I say?"></textarea>
+        <div style="margin-top:0.7rem"><button class="primary" id="coach-btn">Ask SalesRep</button> <span id="coach-status" class="status-line"></span></div>
+        <div id="coach-answer"></div>
+      </div>
+    </section>
+
+    <!-- ── PLAYBOOK ────────────────────────────────────────── -->
+    <section class="tab" id="tab-playbook">
+      <div class="card">
+        <h2>Playbook</h2>
+        <p class="help">The editor's captured judgement — what the coach retrieves from. Edit, flag, or retire any entry.</p>
+        <div id="pb-topics"></div>
+      </div>
+      <div class="card">
+        <h2>Add an entry by hand</h2>
+        <div class="row">
+          <div style="flex:0 0 200px"><label for="pb-topic">Topic</label><select id="pb-topic"></select></div>
+        </div>
+        <label for="pb-text">Entry</label>
+        <textarea id="pb-text" placeholder="When a shop says ads don't work, ask what they tried — one-off flyers don't, a 6-week run does."></textarea>
+        <div style="margin-top:0.7rem"><button class="primary" id="pb-add-btn">Add to playbook</button> <span id="pb-add-status" class="status-line"></span></div>
+      </div>
+      <div class="card">
+        <h2>Entries <span id="pb-count" class="status-line"></span></h2>
+        <div id="pb-list"><span class="status-line">Loading…</span></div>
+      </div>
+    </section>
+
+    <!-- ── CAPTURE ─────────────────────────────────────────── -->
+    <section class="tab" id="tab-capture">
+      <div class="card">
+        <h2>Capture interview</h2>
+        <p class="help">A short conversation that draws out how you sell. Answer in your own words — when you've covered enough, save it and SalesRep turns it into playbook entries. Do it in 15-minute bursts.</p>
+        <div id="cap-start">
+          <div class="row">
+            <div style="flex:0 0 220px"><label for="cap-focus">Focus (optional)</label><select id="cap-focus"><option value="">Anything</option></select></div>
+          </div>
+          <div style="margin-top:0.7rem"><button class="primary" id="cap-start-btn">Start a session</button> <span id="cap-status" class="status-line"></span></div>
+        </div>
+        <div id="cap-convo" style="display:none">
+          <div id="cap-thread"></div>
+          <label for="cap-answer">Your answer</label>
+          <textarea id="cap-answer" placeholder="Type your answer…"></textarea>
+          <div style="margin-top:0.7rem">
+            <button class="primary" id="cap-send-btn">Send</button>
+            <button class="ghost" id="cap-distill-btn">Save what we've covered → playbook</button>
+            <span id="cap-send-status" class="status-line"></span>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Past sessions</h2>
+        <div id="cap-sessions"><span class="status-line">Loading…</span></div>
+      </div>
+    </section>
+
+    <!-- ── CALIBRATION ─────────────────────────────────────── -->
+    <section class="tab" id="tab-calibration">
+      <div class="card">
+        <h2>Calibration</h2>
+        <p class="help">Review what the coach told the junior. Right keeps it; Refine / Wrong fold your correction back into the playbook so it sharpens. Do this weekly — it's what makes SalesRep get better.</p>
+        <div class="scoreboard" id="cal-scoreboard"></div>
+      </div>
+      <div class="card">
+        <h2>Awaiting your review <span id="cal-count" class="status-line"></span></h2>
+        <div id="cal-list"><span class="status-line">Loading…</span></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
